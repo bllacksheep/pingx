@@ -1,7 +1,7 @@
 #include "ping.h"
 #include <stdlib.h>
 
-uint8 *evalicmp(icmp *pkt) {
+uint8 *evalicmp(icmp_t *pkt) {
   uint8 *p, *ret;
   uint16 size;
   uint16 check;
@@ -75,7 +75,7 @@ void printhex(uint8 *d, uint16 s) {
   }
 }
 
-void showicmp(icmp *pkt) {
+void showicmp(icmp_t *pkt) {
   if (!pkt)
     return;
 
@@ -87,17 +87,17 @@ void showicmp(icmp *pkt) {
   printf("\n");
 }
 
-icmp *mkicmp(type kind, const uint8 *data, uint16 size) {
+icmp_t *mkicmp(type kind, const uint8 *data, uint16 size) {
   uint16 n;
-  icmp *p;
+  icmp_t *p;
 
   if (!data || !size) {
-    return (icmp *)0;
+    return (icmp_t *)0;
   }
 
   // size of icmp struct headers + data
   n = sizeof(struct s_icmp) + size;
-  p = (icmp *)malloc((int)n);
+  p = (icmp_t *)malloc((int)n);
   assert(p);
 
   memset(p, 0, sizeof(n));
@@ -134,7 +134,7 @@ int main(int argc, char *argv[]) {
 
   uint8 *str;
   uint8 *raw;
-  icmp *pkt;
+  icmp_t *pkt;
   uint16 size;
 
   // includes null terminator

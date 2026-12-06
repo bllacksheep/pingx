@@ -17,31 +17,31 @@ typedef unsigned long long int uint64;
 enum e_type { unassigned, echo, echoreply };
 typedef enum e_type type;
 
-// intermediate structure
+// rfc 729 memory layout - packed
 struct s_rawicmp {
   uint8 type;
   uint8 code;
   uint16 checksum;
+  // variable
   uint8 data[];
 } packed;
 
 // handle packets via this abstraction, convert them to rawicmp
-struct s_icmp {
+typedef struct s_icmp {
   type kind;
   uint16 size;
   uint8 *data;
-} packed;
-typedef struct s_icmp icmp;
+} packed icmp_t;
 
 uint16 checksum(uint8 *, uint16);
 
 int main(int, char **);
 void copy(uint8 *, uint8 *, uint16);
 // icmp
-icmp *mkicmp(type, const uint8 *, uint16);
+icmp_t *mkicmp(type, const uint8 *, uint16);
 // convert to rawicmp struct, convert to serise of bytes
-uint8 *evalicmp(icmp *);
+uint8 *evalicmp(icmp_t *);
 // for debug
-void showicmp(icmp*);
-void hexdump(uint8*, uint16);
-void zero(uint8*, uint16);
+void showicmp(icmp_t *);
+void hexdump(uint8 *, uint16);
+void zero(uint8 *, uint16);
