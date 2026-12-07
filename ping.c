@@ -69,7 +69,7 @@ void copy(uint8 *dst, uint8 *src, uint16 size) {
   return;
 }
 
-void printhex(uint8 *d, uint16 s) {
+void printhex(const uint8 *d, uint16 s) {
   for (int i = 0; i < s; i++) {
     printf("%02x", *d++);
   }
@@ -82,30 +82,32 @@ void showicmp(icmp_t *pkt) {
   printf("kind:\t %s\nsize:\t %d\n",
          (pkt->kind == echo) ? "echo" : "echo reply", (uint8)pkt->size);
   if (pkt->data)
-    // final arg is delimiter
     printhex(pkt->data, pkt->size);
   printf("\n");
 }
 
-icmp_t *mkicmp(type kind, const uint8 *data, uint16 size) {
-  uint16 n;
-  icmp_t *p;
+// ip pkt size field 16 bits 
+// 65535 - headers is max icmp data size
+#define ICMP_MAX_DATA_SIZE 65507
 
+icmp_t *mkicmp(type kind, const uint8 *data, uint16 size) {
   if (!data || !size) {
-    return (icmp_t *)0;
+    return 0;
   }
 
   // size of icmp struct headers + data
-  n = sizeof(struct s_icmp) + size;
-  p = (icmp_t *)malloc((int)n);
+  size_t n = sizeof(icmp_t) + size;
+  if (n > ICMP_MAX_DATA_SIZE)
+    return 0;
+
+  icmp_t *p = (icmp_t *)malloc(n);
   assert(p);
 
   memset(p, 0, sizeof(n));
 
   p->kind = kind;
   p->size = size;
-  // is a pointer
-  p->data = (uint8 *)data;
+  p->data = data;
 
   return p;
 }
@@ -137,19 +139,21 @@ int main(int argc, char *argv[]) {
   icmp_t *pkt;
   uint16 size;
 
-  // includes null terminator
-  str = (uint8 *)malloc(6);
+  // str + null terminator
+  str = malloc(6U);
   assert(str);
-  zero(str, (uint16)6);
-  strncpy((char *)str, "Hello", 5);
 
-  // 5 here cast to int16
-  pkt = mkicmp(echo, str, (uint16)5);
+  zero(str, 6U);
+  strncpy((char *)str, "Hello", 5U);
+
+  pkt = mkicmp(echo, str, 5U);
   assert(pkt);
+
   showicmp(pkt);
 
   raw = evalicmp(pkt);
   assert(raw);
+
   size = sizeof(struct s_rawicmp) + pkt->size;
   printhex(raw, size);
   free(pkt->data);

@@ -30,7 +30,7 @@ struct s_rawicmp {
 typedef struct s_icmp {
   type kind;
   uint16 size;
-  uint8 *data;
+  const uint8 *data;
 } packed icmp_t;
 
 uint16 checksum(uint8 *, uint16);
