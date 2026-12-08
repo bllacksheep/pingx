@@ -17,12 +17,12 @@ typedef unsigned long long int uint64;
 enum e_type { unassigned, echo, echoreply };
 typedef enum e_type type;
 
-// rfc 729 memory layout - packed
+// icmp memory layout
 struct s_rawicmp {
   uint8 type;
   uint8 code;
   uint16 checksum;
-  // variable
+  // variable len
   uint8 data[];
 } packed;
 

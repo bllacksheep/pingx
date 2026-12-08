@@ -134,32 +134,41 @@ uint16 checksum(uint8 *pkt, uint16 size) {
   return ~(sum + carry);
 }
 
+// type char[6] hardcoded for now
+#define MSG "Hello"
+
 int main(int argc, char *argv[]) {
 
-  uint8 *str;
-  uint8 *raw;
-  icmp_t *pkt;
-  uint16 size;
+  // 16bi ip pkt max len
+  uint16_t icmp_msg_len = sizeof(MSG) - 1;
+  uint8_t *icmp_message = malloc(icmp_msg_len);
 
-  // str + null terminator
-  str = malloc(6U);
-  assert(str);
+  if (icmp_message == NULL)
+    return EXIT_FAILURE;
 
-  zero(str, 6U);
-  strncpy((char *)str, "Hello", 5U);
+  zero(icmp_message, icmp_msg_len);
 
-  pkt = mkicmp(echo, str, 5U);
-  assert(pkt);
+  // strict alias exception
+  strncpy((char *)icmp_message, MSG, icmp_msg_len);
 
-  showicmp(pkt);
+  icmp_t *pkt = mkicmp(echo, icmp_message, icmp_msg_len);
 
-  raw = evalicmp(pkt);
-  assert(raw);
+  if (pkt == NULL)
+    return EXIT_FAILURE;
 
-  size = sizeof(struct s_rawicmp) + pkt->size;
+  // showicmp(pkt);
+
+  // icmp byte stream
+  uint8_t *raw = evalicmp(pkt);
+
+  if (raw == NULL)
+    return EXIT_FAILURE;
+
+  uint16_t size = sizeof(struct s_rawicmp) + pkt->size;
+  printf("pkt byte strean: ");
   printhex(raw, size);
   free(pkt->data);
   free(pkt);
 
-  return 0;
+  return EXIT_SUCCESS;
 }
