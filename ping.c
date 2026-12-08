@@ -86,28 +86,30 @@ void showicmp(icmp_t *pkt) {
   printf("\n");
 }
 
-// ip pkt size field 16 bits 
-// 65535 - headers is max icmp data size
+// ip pkt size field 16 bits
+// (65535 - headers) is max icmp data size
 #define ICMP_MAX_DATA_SIZE 65507
 
 icmp_t *mkicmp(type kind, const uint8 *data, uint16 size) {
-  if (!data || !size) {
-    return 0;
+  if (data == NULL || size == 0) {
+    return NULL;
   }
 
   // size of icmp struct headers + data
-  size_t n = sizeof(icmp_t) + size;
+  uint16 n = sizeof(icmp_t) + size;
+
   if (n > ICMP_MAX_DATA_SIZE)
-    return 0;
+    return NULL;
 
-  icmp_t *p = (icmp_t *)malloc(n);
-  assert(p);
+  icmp_t *p = malloc(n);
 
-  memset(p, 0, sizeof(n));
+  if (p) {
+    memset(p, 0, n);
 
-  p->kind = kind;
-  p->size = size;
-  p->data = data;
+    p->kind = kind;
+    p->size = size;
+    p->data = data;
+  }
 
   return p;
 }
